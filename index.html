@@ -1,65 +1,171 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#080b14">
-    <title>SERGO TEST INET</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SERGO HACKER TERMINAL</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#030505;color:#00ff66;font-family:Consolas,monospace;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;background:repeating-linear-gradient(transparent 0px,rgba(0,255,80,.025) 2px,transparent 4px)}
+header{text-align:center;padding:25px 10px;border-bottom:1px solid #124b28;background:#050b07}
+.logo{font-size:26px;font-weight:bold;letter-spacing:5px;text-shadow:0 0 15px #00ff66}
+.sub{font-size:10px;color:#477b58;margin-top:8px;letter-spacing:2px}
+.container{max-width:800px;margin:35px auto;padding:0 15px}
+.panel{background:#001407;border:1px solid #12632e;padding:22px;margin-bottom:18px;box-shadow:0 0 25px #00ff6610}
+h2{font-size:16px;margin-bottom:18px}
+input{width:100%;padding:16px;background:#020704;border:1px solid #18783a;color:#00ff66;font:16px Consolas;margin-bottom:15px;outline:none}
+button{width:100%;padding:17px;background:#00d94f;color:#001b09;border:0;font-weight:bold;font: bold 15px Consolas;cursor:pointer}
+button:disabled{opacity:.5}
+.status{display:flex;justify-content:space-between;font-size:12px;margin-bottom:12px}
+.progress-bg{height:9px;background:#102217}
+.progress{height:100%;width:0;background:#00ff66;box-shadow:0 0 12px #00ff66;transition:width .3s}
+.terminal{height:330px;overflow-y:auto;background:#010402;padding:15px;border:1px solid #124b28;font-size:12px;line-height:1.8;overflow-wrap:anywhere}
+.line{animation:appear .2s}
+.good{color:#00ff66}
+.warning{color:#ffbf00}
+.danger{color:#ff3333}
+@keyframes appear{from{opacity:0}to{opacity:1}}
+.hidden{display:none!important}
+.result{display:none;text-align:center;padding:30px 15px;border:1px solid #ff3030;background:#210000}
+.result h1{color:#ff3333;font-size:27px;margin-bottom:18px;text-shadow:0 0 15px red}
+.result p{color:#ffaaaa;line-height:1.7}
+.small{color:#52775d;font-size:10px;margin-top:18px}
+max-width:450px{.logo{font-size:20px}.container{margin-top:20px}.panel{padding:15px}}
+</style>
 </head>
+
 <body>
 
-<div class="app">
-    <header>
-        <div class="logo">SERGO<span>TEST</span></div>
-        <div class="status">
-            <span class="dot"></span> ONLINE
-        </div>
-    </header>
+<header>
+<div class="logo">SERGO HACKER</div>
+<div class="sub">ADVANCED TERMINAL // SIMULATION MODE</div>
+</header>
 
-    <main>
-        <p class="subtitle">INTERNET SPEED TEST</p>
-        <h1>Проверь своё
-<span>соединение</span></h1>
+<div class="container">
 
-        <div class="gauge">
-            <div class="gauge-inner">
-                <div class="speed" id="speed">0</div>
-                <div class="unit">Мбит/с</div>
-                <div class="mode" id="mode">ГОТОВ К ТЕСТУ</div>
-            </div>
-        </div>
-
-        <button id="startBtn" onclick="startTest()">
-            ИЗМЕРИТЬ СКОРОСТЬ
-        </button>
-
-        <p class="progress" id="progress">Нажми кнопку для начала проверки</p>
-
-        <div class="results">
-            <div class="result">
-                <span>↓ DOWNLOAD</span>
-                <strong id="download">—</strong>
-                <small>Мбит/с</small>
-            </div>
-
-            <div class="result">
-                <span>↑ UPLOAD</span>
-                <strong id="upload">—</strong>
-                <small>Мбит/с</small>
-            </div>
-
-            <div class="result">
-                <span>◉ PING</span>
-                <strong id="ping">—</strong>
-                <small>мс</small>
-            </div>
-        </div>
-    </main>
-
-    <footer>SERGO TEST INET <span>•</span> YOUR CONNECTION ANALYZER</footer>
+<div class="panel" id="startPanel">
+<h2>◈ TARGET IDENTIFICATION</h2>
+<input id="target" maxlength="60" placeholder="Введите имя или номер телефона...">
+<button id="startBtn" onclick="startHack()">⚡ НАЧАТЬ ВЗЛОМ</button>
+<div class="small">DEMO SYSTEM // ДЕМОНСТРАЦИЯ, НЕ НАСТОЯЩИЙ ВЗЛОМ</div>
 </div>
 
-<script src="script.js"></script>
+<div class="panel hidden" id="processPanel">
+<div class="status">
+<span id="task">INITIALIZING...</span>
+<span id="percent">0%</span>
+</div>
+<div class="progress-bg">
+<div class="progress" id="progress"></div>
+</div>
+</div>
+
+<div class="panel hidden" id="terminalPanel">
+<h2>◈ SYSTEM TERMINAL</h2>
+<div class="terminal" id="terminal"></div>
+</div>
+
+<div class="result" id="result">
+<h1>⚠ SYSTEM COMPROMISED</h1>
+<p id="finalText"></p>
+
+<h2 style="color:#ff3333">😂 ТЕБЯ РАЗЫГРАЛИ!</h2>
+<p>Никакого взлома не было.<
+се показанные сведения вымышлены.</p>
+<
+<button onclick="location.reload()">ПОВТОРИТЬ РОЗЫГРЫШ</button>
+</div>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(resolve => setTimeout(resolve,ms));
+
+function randomHex(length=12){
+const chars="0123456789ABCDEF";
+return Array.from({length},()=>chars[Math.floor(Math.random()*chars.length)]).join("");
+}
+
+function randomIP(){
+return `192.0.2.${Math.floor(Math.random()*200+1)}`;
+}
+
+function log(message,type="good"){
+const line=document.createElement("div");
+line.className="line "+type;
+line.textContent="> "+message;
+$("terminal").appendChild(line);
+$("terminal").scrollTop=$("terminal").scrollHeight;
+}
+
+async function startHack(){
+const target=$("target").value.trim();
+if(target.length<2){alert("Введите имя или номер!");return;}
+
+$("startBtn").disabled=true;
+$("target").disabled=true;
+$("processPanel").classList.remove("hidden");
+$(nalPanel").classList.remove("hidden");
+$("terminal").innerHTML="";
+
+const tasks=[
+"ИНИЦИАЛИЗАЦИЯ СИСТЕМЫ",
+"АНАЛИЗ ЦЕЛИ",
+"ПОИСК УСТРОЙСТВА",
+"СЕТЕВОЙ АНАЛИЗ",
+"СКАНИРОВАНИЕ ФАЙЛОВ",
+"ПРОВЕРКА ДОСТУПА",
+"ФИНАЛЬНЫЙ ЭТАП"
+];
+
+log("SERGO SECURITY TERMINAL v4.0");
+log("DEMO ENVIRONMENT STARTED","warning");
+log("TARGET: "+target,"danger");
+
+for(let i=0;i<tasks.length;i++){
+$("task").textContent=tasks[i];
+log(tasks[i]+"...","warning");
+await sleep(1100);
+
+if(i===2){
+log("DEVICE ID: DEMO-"+randomHex(6));
+log("OS: "+["Windows 11","Android 15","iOS 26"][Math.floor(Math.random()*3)]);
+}
+if(i===3){
+log("SAMPLE IP: "+randomIP());
+log("LOCATION: DEMO REGION");
+log("NETWORK: SIMULATED");
+}
+if(i===4){
+log("FILES FOUND: "+Math.floor(Math.random()*900+100));
+log("ACCESS TOKEN: "+randomHex(24));
+log("DATABASE: TEST_DATABASE_"+randomHex(4));
+}
+if(i===5){
+log("SECURITY ALERT: SIMULATED EVENT","danger");
+log("ENCRYPTION: DEMO MODE");
+}
+
+let percent=Math.round((i+1)/tasks.length*100);
+$("percent").textContent=percent+"%";
+$("progress").style.width=percent+"%";
+}
+
+log("SIMULATION FINISHED","danger");
+await sleep(1200);
+
+$("processPanel").classList.add("hidden");
+$("terminalPanel").classList.add("hidden");
+$("startPanel").classList.add("hidden");
+
+$("finalText").textContent="Цель «"+target+"» обработана демонстрационной системой. IP, файлы и системные сведения были случайно сгенерированы.";
+
+$("result").style.display="block";
+}
+</script>
+
 </body>
 </html>
