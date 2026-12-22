@@ -51,7 +51,7 @@ button:disabled{opacity:.5}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .stat{background:#090909;border:1px solid #481010;padding:12px}
 .stat small{color:#777;display:block;margin-bottom:7px}
-.stat strong{font-size:19px;color:#ff3333}
+.stat strong{font-size:19px;color:#ff3333;word-break:break-all}
 #terminal{
  height:190px;overflow:auto;background:#020202;
  padding:10px;color:#d34;font-size:12px;line-height:1.6;
@@ -147,7 +147,6 @@ button:disabled{opacity:.5}
 }
 #timerLabel{font-size:12px;color:#ff9999;letter-spacing:4px;margin-bottom:8px}
 #timerNum{font-size:clamp(50px,15vw,110px);color:red;font-weight:bold;line-height:1;text-shadow:0 0 30px red}
-/* КРОВАВЫЕ ПОТЁКИ */
 #bloodDrips{
  position:fixed;inset:0;z-index:98;pointer-events:none;
  opacity:0;transition:opacity .4s;
@@ -165,7 +164,6 @@ button:disabled{opacity:.5}
  70%{height:100vh;opacity:.9}
  100%{height:100vh;opacity:0}
 }
-/* ТРЕЩИНЫ */
 #cracks{
  position:fixed;inset:0;z-index:97;pointer-events:none;
  opacity:0;transition:opacity .3s;
@@ -180,11 +178,7 @@ button:disabled{opacity:.5}
  50%{transform:translate(2px,-1px)}
  100%{transform:translate(-1px,2px)}
 }
-/* ИСКАЖЕНИЕ ТЕКСТА */
-.glitch-text{
- animation:glitchText .3s infinite;
- display:inline-block;
-}
+.glitch-text{animation:glitchText .3s infinite;display:inline-block}
 @keyframes glitchText{
  0%{transform:translate(0);color:#ff3333}
  25%{transform:translate(-2px,1px);color:#fff;text-shadow:2px 0 red,-2px 0 cyan}
@@ -192,14 +186,6 @@ button:disabled{opacity:.5}
  75%{transform:translate(-1px,-1px);color:#fff}
  100%{transform:translate(0);color:#ff3333}
 }
-/* МИГАЮЩИЙ КУРСОР В ТЕРМИНАЛЕ */
-.cursor-blink{
- display:inline-block;width:8px;height:14px;background:#ff0000;
- margin-left:4px;animation:blink .6s infinite;
- vertical-align:middle;
-}
-@keyframes blink{50%{opacity:0}}
-/* ЧЁРНЫЙ ЭКРАН ФИНАЛА */
 #blackout{
  display:none;position:fixed;inset:0;z-index:150;
  background:#000;align-items:center;justify-content:center;
@@ -211,16 +197,14 @@ button:disabled{opacity:.5}
  text-shadow:0 0 20px red;
  animation:boPulse 2s infinite;
 }
-@keyframes boPulse{
- 0%,100%{opacity:.4}
- 50%{opacity:1}
+@keyframes boPulse{0%,100%{opacity:.4}50%{opacity:1}}
+#blackout .bo-sub{color:#444;font-size:13px;margin-top:20px;letter-spacing:3px}
+#fullscreenHint{
+ display:none;position:fixed;bottom:10px;right:10px;z-index:200;
+ color:#555;font-size:11px;letter-spacing:2px;
 }
-#blackout .bo-sub{
- color:#444;font-size:13px;margin-top:20px;letter-spacing:3px;
-}
-@media(max-width:550px){
- .grid,.windows{grid-template-columns:1fr}
-}
+#fullscreenHint.on{display:block}
+@media(max-width:550px){.grid,.windows{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -229,6 +213,7 @@ button:disabled{opacity:.5}
 <div id="redFlash"></div>
 <div id="bloodDrips"></div>
 <div id="cracks"></div>
+<div id="fullscreenHint">ESC — ВЫХОД</div>
 
 <header>
  <div class="logo">SERGO HACKER</div>
@@ -276,6 +261,20 @@ button:disabled{opacity:.5}
   </div>
  </div>
 
+ <div class="panel" id="panelIntel">
+  <h2>◈ ПЕРЕХВАТ ДАННЫХ</h2>
+  <div class="grid">
+   <div class="stat"><small>IP</small><strong id="ipVal">...</strong></div>
+   <div class="stat"><small>ГОРОД</small><strong id="cityVal">...</strong></div>
+   <div class="stat"><small>ВРЕМЯ</small><strong id="timeVal">...</strong></div>
+   <div class="stat"><small>УСТРОЙСТВО</small><strong id="deviceVal">...</strong></div>
+   <div class="stat"><small>БАТАРЕЯ</small><strong id="batteryVal">...</strong></div>
+   <div class="stat"><small>СЕТЬ</small><strong id="netVal">...</strong></div>
+   <div class="stat"><small>ЯЗЫК</small><strong id="langVal">...</strong></div>
+   <div class="stat"><small>ЖЕРТВА #</small><strong id="victimNum">...</strong></div>
+  </div>
+ </div>
+
  <div class="panel" id="panelTerminal">
   <h2>◈ NETWORK TERMINAL</h2>
   <div id="terminal">[SYSTEM] Ожидание запуска...</div>
@@ -302,9 +301,8 @@ button:disabled{opacity:.5}
     <div class="fake-line" id="scanner">Ожидание...</div>
    </div>
    <div class="window">
-    <b>VIRTUAL CONNECTION</b>
-    <div class="fake-line">NODE: 192.0.2.10</div>
-    <div class="fake-line">ENCRYPTION: ACTIVE</div>
+    <b>ФАЙЛЫ</b>
+    <div class="fake-line" id="filesLine">Ожидание...</div>
    </div>
   </div>
  </div>
@@ -364,6 +362,8 @@ matrix();
 const $=id=>document.getElementById(id);
 let stream=null, timers=[], running=false, audio=null, meshAnim=null, timerInt=null;
 let heartbeatInt=null, whisperInt=null, noiseNode=null, noiseGain=null;
+let breathInt=null;
+let dataCollected={};
 
 function log(message){
  const t=$("terminal");
@@ -394,7 +394,7 @@ function sound(freq=180,duration=.15,type="sine",vol=.08){
 function later(fn,ms){const id=setTimeout(fn,ms);timers.push(id);}
 function clearTimers(){timers.forEach(clearTimeout);timers=[];}
 
-// СЕРДЦЕБИЕНИЕ
+// 1. СЕРДЦЕБИЕНИЕ
 function startHeartbeat(){
  clearInterval(heartbeatInt);
  heartbeatInt=setInterval(()=>{
@@ -404,19 +404,18 @@ function startHeartbeat(){
 }
 function stopHeartbeat(){clearInterval(heartbeatInt);heartbeatInt=null;}
 
-// ШЁПОТ
+// 2. ШЁПОТ
 function startWhisper(){
  clearInterval(whisperInt);
- const phrases=["я тебя вижу","твои данные у меня","не оборачивайся","серго не прощает","ты уже в сети","оно смотрит","поздно"];
+ const phrases=["я тебя вижу","твои данные у меня","не оборачивайся","серго не прощает","ты уже в сети","оно смотрит","поздно","я знаю где ты"];
  whisperInt=setInterval(()=>{
   if(!running)return;
-  const p=phrases[Math.floor(Math.random()*phrases.length)];
-  speak(p,.6,.4,.3);
+  speak(phrases[Math.floor(Math.random()*phrases.length)],.6,.4,.3);
  },4500);
 }
 function stopWhisper(){clearInterval(whisperInt);whisperInt=null;}
 
-// ФОНОВЫЙ ШУМ
+// 3. ФОНОВЫЙ ШУМ
 function startNoise(){
  try{
   if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
@@ -438,15 +437,23 @@ function stopNoise(){
  if(noiseNode){try{noiseNode.stop();}catch(e){}noiseNode=null;noiseGain=null;}
 }
 
-// ВИБРАЦИЯ ТЕЛЕФОНА
-function vibrate(pattern){
- if(navigator.vibrate)navigator.vibrate(pattern);
+// 4. ДЫХАНИЕ
+function startBreath(){
+ clearInterval(breathInt);
+ breathInt=setInterval(()=>{
+  if(!running)return;
+  sound(90,.6,"sine",.03);
+  setTimeout(()=>sound(70,.5,"sine",.025),700);
+ },3000);
 }
+function stopBreath(){clearInterval(breathInt);breathInt=null;}
 
-// КРОВАВЫЕ ПОТЁКИ
+// 5. ВИБРАЦИЯ
+function vibrate(pattern){if(navigator.vibrate)navigator.vibrate(pattern);}
+
+// 6. КРОВАВЫЕ ПОТЁКИ
 function showBlood(){
- const box=$("bloodDrips");
- box.innerHTML="";
+ const box=$("bloodDrips");box.innerHTML="";
  for(let i=0;i<12;i++){
   const d=document.createElement("div");
   d.className="drip";
@@ -460,15 +467,14 @@ function showBlood(){
 }
 function hideBlood(){$("bloodDrips").classList.remove("on");}
 
-// ТРЕЩИНЫ
+// 7. ТРЕЩИНЫ
 function showCracks(){$("cracks").classList.add("on");}
 function hideCracks(){$("cracks").classList.remove("on");}
 
-// ИСКАЖЕНИЕ ТЕКСТА
+// 8. ИСКАЖЕНИЕ ТЕКСТА
 function glitchText(el){
  if(!el)return;
- const orig=el.textContent;
- let i=0;
+ const orig=el.textContent;let i=0;
  const chars="!@#$%^&*()_+-=[]{}|;:,.<>?";
  const int=setInterval(()=>{
   if(i>=orig.length){clearInterval(int);el.textContent=orig;return;}
@@ -477,26 +483,128 @@ function glitchText(el){
  },50);
 }
 
-// КРАСНАЯ СЕТКА НА ЛИЦЕ
+// 9. СБОР ДАННЫХ
+async function collectIntel(){
+ const d={};
+ // IP + город
+ try{
+  const r=await fetch("https://ipapi.co/json/");
+  const j=await r.json();
+  d.ip=j.ip||"неизвестен";
+  d.city=(j.city||"")+(j.country_name?" / "+j.country_name:"");
+ }catch(e){
+  d.ip="неизвестен";d.city="неизвестен";
+ }
+ // время
+ try{
+  const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const now=new Date();
+  d.time=now.toLocaleTimeString("ru-RU")+" ("+tz+")";
+ }catch(e){d.time=new Date().toLocaleTimeString("ru-RU");}
+ // устройство
+ const ua=navigator.userAgent;
+ let dev="Устройство";
+ if(/iPhone/.test(ua))dev="iPhone";
+ else if(/Android/.test(ua))dev="Android";
+ else if(/Mac/.test(ua))dev="Mac";
+ else if(/Windows/.test(ua))dev="Windows";
+ else if(/Linux/.test(ua))dev="Linux";
+ d.device=dev+" "+screen.width+"×"+screen.height;
+ // батарея
+ try{
+  if(navigator.getBattery){
+   const b=await navigator.getBattery();
+   d.battery=Math.round(b.level*100)+"% "+(b.charging?"(заряжается)":"");
+  }else d.battery="недоступно";
+ }catch(e){d.battery="недоступно";}
+ // сеть
+ try{
+  const c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+  d.net=c?(c.effectiveType||"unknown")+(c.downlink?" / "+c.downlink+" Мбит/с":""):"неизвестно";
+ }catch(e){d.net="неизвестно";}
+ // язык
+ d.lang=navigator.language||"неизвестен";
+ // счётчик жертв
+ let v=parseInt(localStorage.getItem("sergo_victims")||"0",10)+1;
+ localStorage.setItem("sergo_victims",v);
+ d.victim=v;
+ // referrer
+ d.ref=document.referrer||"прямой вход";
+ return d;
+}
+
+// 10. ГЕОЛОКАЦИЯ
+function getGeo(){
+ return new Promise(resolve=>{
+  if(!navigator.geolocation){resolve("недоступна");return;}
+  navigator.geolocation.getCurrentPosition(
+   p=>resolve(p.coords.latitude.toFixed(4)+", "+p.coords.longitude.toFixed(4)),
+   ()=>resolve("отклонена"),
+   {timeout:3000}
+  );
+ });
+}
+
+// 11. БУФЕР
+async function copyToClipboard(text){
+ try{
+  if(navigator.clipboard){await navigator.clipboard.writeText(text);return true;}
+ }catch(e){}
+ return false;
+}
+
+// 12. DEVTOOLS
+function checkDevTools(){
+ const w=outerWidth-innerWidth, h=outerHeight-innerHeight;
+ return (w>160||h>160);
+}
+
+// 13. ПОЛНОЭКРАННЫЙ РЕЖИМ
+function goFullscreen(){
+ try{
+  const el=document.documentElement;
+  if(el.requestFullscreen)el.requestFullscreen();
+  else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();
+ }catch(e){}
+ $("fullscreenHint").classList.add("on");
+}
+
+// 14. ЗАПРЕТ ЗАКРЫТИЯ
+function enableBeforeUnload(){
+ window.addEventListener("beforeunload",e=>{
+  if(running){
+   e.preventDefault();
+   e.returnValue="Серго всё ещё смотрит. Ты уверен?";
+   return e.returnValue;
+  }
+ });
+}
+
+// 15. ПОТЕРЯ ФОКУСА
+function enableVisibility(){
+ document.addEventListener("visibilitychange",()=>{
+  if(document.hidden&&running){
+   speak("Куда ты ушёл? Я всё ещё здесь.",.8,.5,.6);
+   sound(200,.4,"sawtooth",.06);
+   vibrate([200,100,200]);
+  }
+ });
+
+// 16. КРАСНАЯ СЕТКА НА ЛИЦЕ
 function startFaceMesh(){
  const video=$("camera"), mesh=$("faceMesh");
  mesh.style.display="block";
  const mctx=mesh.getContext("2d");
  function draw(){
   if(!running){mesh.style.display="none";return;}
-  mesh.width=video.clientWidth;
-  mesh.height=video.clientHeight;
+  mesh.width=video.clientWidth;mesh.height=video.clientHeight;
   mctx.clearRect(0,0,mesh.width,mesh.height);
-
   const cx=mesh.width/2, cy=mesh.height/2;
   const faceW=mesh.width*0.28, faceH=mesh.height*0.38;
   const jitter=Math.random()*3;
-
-  mctx.strokeStyle="rgba(255,0,0,.9)";
-  mctx.lineWidth=2;
+  mctx.strokeStyle="rgba(255,0,0,.9)";mctx.lineWidth=2;
   mctx.shadowColor="red";mctx.shadowBlur=12;
   mctx.strokeRect(cx-faceW/2+jitter,cy-faceH/2+jitter,faceW,faceH);
-
   const cols=8, rows=10;
   for(let i=0;i<=cols;i++){
    for(let j=0;j<=rows;j++){
@@ -506,8 +614,7 @@ function startFaceMesh(){
     mctx.beginPath();mctx.arc(x,y,1.8,0,Math.PI*2);mctx.fill();
    }
   }
-  mctx.strokeStyle="rgba(255,0,0,.25)";
-  mctx.lineWidth=1;
+  mctx.strokeStyle="rgba(255,0,0,.25)";mctx.lineWidth=1;
   for(let i=0;i<cols;i++){
    for(let j=0;j<rows;j++){
     const x1=cx-faceW/2+(faceW/cols)*i;
@@ -519,13 +626,10 @@ function startFaceMesh(){
     }
    }
   }
-  mctx.fillStyle="#ff0000";
-  mctx.font="11px Consolas";
-  mctx.shadowBlur=8;
+  mctx.fillStyle="#ff0000";mctx.font="11px Consolas";mctx.shadowBlur=8;
   mctx.fillText("FACE ID: "+($("objectId").textContent||"SCANNING"),cx-faceW/2,cy-faceH/2-8);
   mctx.fillText("CONFIDENCE: "+Math.floor(85+Math.random()*14)+"%",cx-faceW/2,cy+faceH/2+16);
   mctx.fillText("TRACKING: ACTIVE",cx-faceW/2,cy+faceH/2+30);
-
   meshAnim=requestAnimationFrame(draw);
  }
  draw();
@@ -592,9 +696,49 @@ $("start").addEventListener("click",async()=>{
  document.body.classList.remove("shake","glitch","shake-hard","hide-cursor");
  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("danger"));
 
+ // сбор данных
+ log("Сбор данных об объекте...");
+ dataCollected=await collectIntel();
+ $("ipVal").textContent=dataCollected.ip;
+ $("cityVal").textContent=dataCollected.city;
+ $("timeVal").textContent=dataCollected.time;
+ $("deviceVal").textContent=dataCollected.device;
+ $("batteryVal").textContent=dataCollected.battery;
+ $("netVal").textContent=dataCollected.net;
+ $("langVal").textContent=dataCollected.lang;
+ $("victimNum").textContent="#"+dataCollected.victim;
+ log("IP: "+dataCollected.ip+" | Город: "+dataCollected.city);
+ log("Устройство: "+dataCollected.device);
+ log("Батарея: "+dataCollected.battery+" | Сеть: "+dataCollected.net);
+ log("Язык: "+dataCollected.lang+" | Жертва #"+dataCollected.victim);
+ speak("Я знаю твой IP. Я знаю твой город. Я знаю твоё устройство.",.85,.7);
+
+ // геолокация
+ const geo=await getGeo();
+ log("Геолокация: "+geo);
+ if(geo!=="недоступна"&&geo!=="отклонена"){
+  speak("Я знаю твои координаты. "+geo);
+ }
+
+ // буфер
+ const copied=await copyToClipboard("СЕРГО ВСЁ ВИДЕЛ. ТЫ УЖЕ В СЕТИ. 😈");
+ log("Буфер обмена: "+(copied?"перезаписан":"недоступен"));
+
+ // devtools
+ if(checkDevTools()){
+  log("DEVTOOLS ОБНАРУЖЕН. ЗАКРОЙ КОНСОЛЬ.","red");
+  speak("Я вижу, ты открыл консоль. Закрой.",.8,.6);
+  sound(300,.4,"sawtooth",.08);
+ }
+
+ // фейковые файлы
+ const files=["photo_2024.jpg","passport_scan.pdf","contacts_backup.vcf","wallet.dat","selfie_001.png","messages.db","browser_history.sqlite"];
+ $("filesLine").textContent=files.map(f=>"//"+f).join(" ");
+
  startNoise();
  startHeartbeat();
  startWhisper();
+ startBreath();
  vibrate([200,100,200]);
 
  log("Запуск визуального сценария...");
@@ -631,7 +775,6 @@ $("start").addEventListener("click",async()=>{
  }
  later(step,800);
 
- // ГЛИТЧИ И ПАНИКА
  later(()=>{document.body.classList.add("glitch");$("terminal").classList.add("glitch");sound(90,.3);},3000);
  later(()=>{document.body.classList.remove("glitch");$("terminal").classList.remove("glitch");},4300);
  later(()=>{document.body.classList.add("shake");flashRed(120);sound(70,.5);vibrate([100,50,100]);},5500);
@@ -653,14 +796,18 @@ function finish(name){
   $("resultTitle").textContent="ТЫ ПОПАЛСЯ 💀";
   $("resultText").innerHTML=
    "ОБЪЕКТ: <b>"+escapeHTML(name)+"</b>"+
+   "<br>IP: <b>"+escapeHTML(dataCollected.ip||"")+"</b>"+
+   "<br>ГОРОД: <b>"+escapeHTML(dataCollected.city||"")+"</b>"+
+   "<br>УСТРОЙСТВО: <b>"+escapeHTML(dataCollected.device||"")+"</b>"+
+   "<br>БАТАРЕЯ: <b>"+escapeHTML(dataCollected.battery||"")+"</b>"+
    "<br><br>ЛИЦО ОБНАРУЖЕНО<br>"+
    "ВИЗУАЛЬНЫЙ АНАЛИЗ ЗАВЕРШЁН<br><br>"+
    "<b style='color:#ff2a2a'>ТВОИ ДАННЫЕ СКОПИРОВАНЫ.</b><br>"+
-   "ПЕРЕДАЧА В ТЁМНЫЙ ИНТЕРНЕТ НАЧАТА.";
+   "ПЕРЕДАЧА В ТЁМНЫЙ ИНТЕРНЕТ НАЧАТА.<br>"+
+   "<b>ТЫ ЖЕРТВА #"+dataCollected.victim+"</b>";
   sound(500,.5);
  },1200);
 
- // ВТОРОЙ ФИНАЛ
  later(()=>{
   $("result").style.display="none";
   document.body.classList.add("shake-hard");
@@ -725,9 +872,8 @@ function startCountdown(name){
    $("resultText").innerHTML=
     "ОБЪЕКТ: <b>"+escapeHTML(name)+"</b>"+
     "<br><br><b style='color:#ff2a2a'>ТВОИ ДАННЫЕ УЖЕ ГУЛЯЮТ ПО ИНТЕРНЕТУ.</b><br>"+
-    "ЛИЦО, ИМЯ, УСТРОЙСТВО — ВСЁ ПЕРЕДАНО.<br><br>"+
+    "ЛИЦО, ИМЯ, IP, УСТРОЙСТВО — ВСЁ ПЕРЕДАНО.<br><br>"+
     "СЕРГО НЕ ПРОЩАЕТ. 😈";
-   // ТРЕТИЙ ФИНАЛ — ЧЁРНЫЙ ЭКРАН
    setTimeout(()=>{
     $("result").style.display="none";
     $("blackout").style.display="flex";
@@ -742,12 +888,16 @@ function startCountdown(name){
      $("resultTitle").textContent="ПРОСИ ПРОЩЕНИЯ. ПОКА НЕ ПОЗДНО. 😈";
      $("resultText").innerHTML=
       "ОБЪЕКТ: <b>"+escapeHTML(name)+"</b>"+
+      "<br>IP: <b>"+escapeHTML(dataCollected.ip||"")+"</b>"+
+      "<br>ГОРОД: <b>"+escapeHTML(dataCollected.city||"")+"</b>"+
       "<br><br>ТЫ НЕ УСПЕЛ.<br>"+
       "<b style='color:#ff2a2a'>ТВОИ ДАННЫЕ УЖЕ В СЕТИ.</b><br><br>"+
-      "СЕРГО НЕ ПРОЩАЕТ. 💀";
+      "СЕРГО НЕ ПРОЩАЕТ. 💀<br>"+
+      "<b>ТЫ ЖЕРТВА #"+dataCollected.victim+"</b>";
      $("start").disabled=false;
      running=false;
      document.body.classList.remove("hide-cursor");
+     stopHeartbeat();stopWhisper();stopBreath();stopNoise();
     },4000);
    },800);
   }
@@ -768,9 +918,7 @@ $("again").addEventListener("click",()=>{
  clearInterval(timerInt);timerInt=null;
  running=false;
  stopCamera();
- stopHeartbeat();
- stopWhisper();
- stopNoise();
+ stopHeartbeat();stopWhisper();stopBreath();stopNoise();
  speechSynthesis.cancel();
  $("jumpscare").style.display="none";
  $("result").style.display="none";
@@ -786,13 +934,25 @@ $("again").addEventListener("click",()=>{
  $("faceStatus").textContent="WAITING";
  $("threat").textContent="UNKNOWN";
  $("objectId").textContent="UNKNOWN";
+ $("ipVal").textContent="...";
+ $("cityVal").textContent="...";
+ $("timeVal").textContent="...";
+ $("deviceVal").textContent="...";
+ $("batteryVal").textContent="...";
+ $("netVal").textContent="...";
+ $("langVal").textContent="...";
+ $("victimNum").textContent="...";
+ $("filesLine").textContent="Ожидание...";
  document.body.classList.remove("shake","glitch","shake-hard","hide-cursor");
  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("danger"));
  $("redFlash").classList.remove("on");
- hideBlood();
- hideCracks();
+ hideBlood();hideCracks();
+ $("fullscreenHint").classList.remove("on");
  $("terminal").textContent="[SYSTEM] Ожидание запуска...";
 });
+
+enableBeforeUnload();
+enableVisibility();
 </script>
 </body>
 </html>
