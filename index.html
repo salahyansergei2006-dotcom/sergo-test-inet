@@ -3,277 +3,676 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SERGO HACKER</title>
+<title>SERGO HACKER // INFECTED</title>
 
 <style>
 *{box-sizing:border-box}
 body{
-    margin:0;
-    background:#020806;
-    color:#00ff75;
-    font-family:Consolas,monospace;
-    min-height:100vh;
-    padding:25px 15px;
+ margin:0;background:#020504;color:#00ff66;
+ font-family:Consolas,monospace;overflow-x:hidden;
+}
+#matrix{
+ position:fixed;inset:0;width:100%;height:100%;
+ opacity:.19;z-index:-1;
+}
+body:after{
+ content:"";position:fixed;inset:0;pointer-events:none;
+ background:repeating-linear-gradient(
+ transparent 0px,rgba(0,0,0,.18) 2px,transparent 4px
+ );
+ z-index:5;
+}
+#glitch-bars{
+ position:fixed;inset:0;z-index:6;pointer-events:none;
+ opacity:0;mix-blend-mode:screen;
+ background:
+  repeating-linear-gradient(0deg,
+   rgba(255,0,0,.08) 0px,
+   rgba(255,0,0,.08) 2px,
+   transparent 2px,
+   transparent 6px);
+ transition:opacity .1s;
+}
+#glitch-bars.active{opacity:1;animation:bars .15s infinite}
+@keyframes bars{
+ 0%{transform:translateY(0)}
+ 25%{transform:translateY(-4px)}
+ 50%{transform:translateY(3px)}
+ 75%{transform:translateY(-2px)}
+ 100%{transform:translateY(0)}
 }
 .container{
-    max-width:750px;
-    margin:30px auto;
-    border:1px solid #00ff7555;
-    padding:25px;
-    background:#04100b;
-    box-shadow:0 0 30px #00ff7518;
+ max-width:850px;margin:35px auto;padding:20px;
+ position:relative;z-index:7;
 }
-h1{
-    text-align:center;
-    font-size:38px;
-    text-shadow:0 0 15px #00ff75;
-    margin-bottom:5px;
+header{text-align:center;margin-bottom:25px}
+.logo{
+ font-size:clamp(30px,8vw,55px);font-weight:bold;
+ text-shadow:0 0 15px #00ff66,0 0 35px #00ff66;
+ letter-spacing:4px;
+ animation:logoPulse 2s infinite;
 }
-.subtitle{
-    text-align:center;
-    color:#65a982;
-    font-size:12px;
-    margin-bottom:30px;
+@keyframes logoPulse{
+ 0%,100%{text-shadow:0 0 15px #00ff66,0 0 35px #00ff66}
+ 50%{text-shadow:0 0 25px #ff0000,0 0 50px #ff0000}
 }
+.subtitle{color:#65a77e;font-size:12px;letter-spacing:3px}
+.panel{
+ border:1px solid #087c3b;background:rgba(0,15,7,.94);
+ box-shadow:0 0 20px #003d1d;padding:18px;margin-bottom:15px;
+ transition:box-shadow .3s, border-color .3s;
+}
+label{display:block;color:#70c990;margin-bottom:10px}
 input{
-    width:100%;
-    padding:15px;
-    background:#000;
-    border:1px solid #00ff75;
-    color:#00ff75;
-    font-size:16px;
-    outline:none;
+ width:100%;padding:15px;background:#000;color:#00ff66;
+ border:1px solid #087c3b;outline:none;font-size:16px;
+ font-family:inherit;transition:border-color .2s, box-shadow .2s;
 }
+input:focus{border-color:#ff0000;box-shadow:0 0 15px rgba(255,0,0,.5)}
 button{
-    width:100%;
-    margin-top:15px;
-    padding:16px;
-    background:#00ff75;
-    color:#001b0b;
-    border:0;
-    font-weight:bold;
-    font-size:16px;
-    cursor:pointer;
+ width:100%;padding:17px;margin-top:12px;
+ background:#00d957;color:#001b0a;border:0;
+ font-size:17px;font-weight:bold;cursor:pointer;
+ font-family:inherit;letter-spacing:2px;
+ transition:background .2s, transform .1s;
 }
+button:disabled{opacity:.4}
+button:hover{background:#75ff9c}
 button:active{transform:scale(.98)}
-button:disabled{opacity:.5;cursor:wait}
+.stats{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:8px;text-align:center;
+}
+.stat{border:1px solid #07582b;padding:12px;background:#001208}
+.stat small{display:block;color:#659d78;font-size:10px}
+.stat strong{display:block;font-size:19px;margin-top:8px}
 .progress{
-    width:100%;
-    height:9px;
-    background:#10251a;
-    margin-top:25px;
-    overflow:hidden;
+ height:12px;background:#06140b;margin-top:15px;
+ border:1px solid #087c3b;
 }
-.bar{
-    height:100%;
-    width:0%;
-    background:#00ff75;
-    transition:width .3s;
+#bar{height:100%;width:0;background:#00ff66;box-shadow:0 0 15px #00ff66;transition:width .4s}
+#terminal{
+ height:290px;overflow:auto;background:#000;
+ border:1px solid #07582b;padding:12px;
+ font-size:12px;line-height:1.65;
+ position:relative;
 }
-.status{
-    margin-top:15px;
-    color:#b5ffc9;
-    font-size:13px;
+.line{overflow-wrap:anywhere;transition:color .2s}
+.green{color:#00ff66}
+.red{color:#ff3333;text-shadow:0 0 8px #ff0000}
+.yellow{color:#ffe66b}
+.muted{color:#58816a}
+.blood{color:#ff0000;text-shadow:0 0 12px #ff0000, 0 0 25px #8b0000;font-weight:bold;letter-spacing:1px}
+#result{
+ display:none;text-align:center;padding:25px;
+ border:2px solid red;background:#180000;
+ color:#ff3333;font-size:24px;
+ box-shadow:0 0 40px #ff0000, inset 0 0 30px rgba(255,0,0,.3);
+ animation:resultPulse 1.5s infinite;
 }
-.terminal{
-    margin-top:20px;
-    min-height:250px;
-    max-height:350px;
-    overflow:auto;
-    padding:15px;
-    background:#000;
-    border:1px solid #174b2d;
-    font-size:13px;
-    line-height:1.7;
-    overflow-wrap:anywhere;
+@keyframes resultPulse{
+ 0%,100%{box-shadow:0 0 40px #ff0000, inset 0 0 30px rgba(255,0,0,.3)}
+ 50%{box-shadow:0 0 70px #ff0000, inset 0 0 50px rgba(255,0,0,.5)}
 }
-.line{margin-bottom:5px}
-.green{color:#00ff75}
-.yellow{color:#ffe66d}
-.red{color:#ff5555}
-.result{
-    display:none;
-    text-align:center;
-    margin-top:25px;
-    padding:20px;
-    border:1px solid #00ff75;
+#overlay{
+ display:none;position:fixed;inset:0;z-index:10;
+ background:rgba(0,0,0,.97);align-items:center;
+ justify-content:center;text-align:center;padding:20px;
 }
-.result h2{
-    font-size:28px;
-    text-shadow:0 0 15px #00ff75;
+#count{
+ font-size:clamp(70px,20vw,150px);color:red;
+ text-shadow:0 0 35px red, 0 0 70px #8b0000;
+ animation:countPulse .5s infinite;
 }
-.small{
-    color:#83aa91;
-    font-size:12px;
-    line-height:1.6;
+@keyframes countPulse{
+ 0%,100%{transform:scale(1)}
+ 50%{transform:scale(1.08)}
+}
+#reveal{
+ display:none;color:white;font-size:clamp(28px,7vw,55px);
+ text-shadow:0 0 20px red, 0 0 40px #ff0000;
+ animation:revealPulse 1.2s infinite;
+ max-width:800px;
+}
+@keyframes revealPulse{
+ 0%,100%{text-shadow:0 0 20px red, 0 0 40px #ff0000}
+ 50%{text-shadow:0 0 40px red, 0 0 80px #ff0000, 0 0 120px #8b0000}
+}
+#reveal .victim{
+ display:block;font-size:clamp(34px,9vw,70px);
+ color:#ff0000;letter-spacing:3px;
+ text-shadow:0 0 30px #ff0000,0 0 60px #ff0000,0 0 90px #8b0000;
+ margin:10px 0 6px;
+ animation:victimShake .12s infinite;
+}
+@keyframes victimShake{
+ 0%{transform:translate(0)}
+ 25%{transform:translate(2px,-1px)}
+ 50%{transform:translate(-2px,1px)}
+ 75%{transform:translate(1px,1px)}
+ 100%{transform:translate(-1px,-1px)}
+}
+#reveal .hard{
+ display:block;font-size:clamp(15px,3.4vw,22px);
+ color:#fff;margin:18px auto 6px;max-width:700px;
+ line-height:1.5;letter-spacing:1px;
+ text-shadow:0 0 12px #ff0000;
+}
+#reveal .hard b{color:#ff2a2a;text-shadow:0 0 18px #ff0000}
+#reveal .emojis{
+ font-size:clamp(26px,7vw,50px);
+ letter-spacing:6px;margin:14px 0 6px;
+ filter:drop-shadow(0 0 12px #ff0000);
+ animation:emojiPulse .6s infinite alternate;
+}
+@keyframes emojiPulse{
+ from{transform:scale(1)}
+ to{transform:scale(1.12)}
+}
+#timerBox{
+ margin:22px auto 6px;max-width:520px;
+ border:2px solid #ff0000;background:#120000;
+ padding:14px 18px;
+ box-shadow:0 0 30px #ff0000, inset 0 0 20px rgba(255,0,0,.25);
+}
+#timerLabel{
+ font-size:12px;color:#ff9999;letter-spacing:3px;margin-bottom:6px;
+}
+#timerNum{
+ font-size:clamp(40px,12vw,80px);color:#ff0000;font-weight:bold;
+ text-shadow:0 0 25px #ff0000,0 0 50px #8b0000;
+ line-height:1;
+ animation:countPulse .5s infinite;
+}
+#timerBox.urgent{animation:urgentShake .1s infinite}
+@keyframes urgentShake{
+ 0%{transform:translate(0)}
+ 25%{transform:translate(2px,-1px)}
+ 50%{transform:translate(-2px,1px)}
+ 75%{transform:translate(1px,1px)}
+ 100%{transform:translate(-1px,-1px)}
+}
+#lateMsg{
+ display:none;margin:20px auto 6px;max-width:700px;
+ border:2px solid #ff0000;background:#1a0000;
+ padding:18px;color:#ff3333;
+ font-size:clamp(16px,4vw,26px);font-weight:bold;
+ letter-spacing:1px;line-height:1.4;
+ box-shadow:0 0 40px #ff0000, inset 0 0 30px rgba(255,0,0,.3);
+ text-shadow:0 0 12px #ff0000;
+ animation:latePulse 1s infinite;
+}
+@keyframes latePulse{
+ 0%,100%{box-shadow:0 0 40px #ff0000, inset 0 0 30px rgba(255,0,0,.3)}
+ 50%{box-shadow:0 0 80px #ff0000, inset 0 0 50px rgba(255,0,0,.5)}
+}
+#lateMsg b{color:#fff;text-shadow:0 0 18px #ff0000}
+#reveal .sub{
+ font-size:15px;color:#aaa;margin-top:18px;
+}
+#reveal .sub span{color:#ff5555}
+body.danger{animation:shake .12s infinite}
+@keyframes shake{
+ 0%{transform:translate(0)}
+ 25%{transform:translate(3px,-2px)}
+ 50%{transform:translate(-3px,2px)}
+ 75%{transform:translate(2px,2px)}
+ 100%{transform:translate(-2px,-2px)}
+}
+body.blood-shake{animation:bloodShake .08s infinite}
+@keyframes bloodShake{
+ 0%{transform:translate(0) scale(1)}
+ 20%{transform:translate(-5px,3px) scale(1.01)}
+ 40%{transform:translate(5px,-4px) scale(.99)}
+ 60%{transform:translate(-4px,-3px) scale(1.01)}
+ 80%{transform:translate(4px,4px) scale(.99)}
+ 100%{transform:translate(0) scale(1)}
+}
+.flash{animation:flash .2s 3}
+@keyframes flash{
+ 0%,100%{background:#020504}
+ 50%{background:#310000}
+}
+.blood-flash{animation:bloodFlash .15s 6}
+@keyframes bloodFlash{
+ 0%,100%{background:#020504}
+ 50%{background:#3a0000}
+}
+#red-overlay{
+ position:fixed;inset:0;z-index:8;pointer-events:none;
+ background:radial-gradient(circle at center, rgba(255,0,0,.15), rgba(0,0,0,.85));
+ opacity:0;transition:opacity .15s;
+}
+#red-overlay.active{opacity:1}
+.footer{text-align:center;color:#456b52;font-size:10px;margin-top:20px}
+#overlay:after{
+ content:"";position:fixed;inset:0;pointer-events:none;
+ background:repeating-linear-gradient(
+  transparent 0px, rgba(255,0,0,.06) 1px, transparent 3px
+ );
 }
 </style>
 </head>
 
 <body>
+<canvas id="matrix"></canvas>
+<div id="glitch-bars"></div>
+<div id="red-overlay"></div>
+
 <div class="container">
+<header>
+ <div class="logo">SERGO HACKER</div>
+ <div class="subtitle">ADVANCED CYBER SYSTEM // TERMINAL 09 // INFECTED</div>
+</header>
 
-<h1>SERGO HACKER</h1>
-<div class="subtitle">ADVANCED TERMINAL // SIMULATION MODE</div>
-
-<input id="target" type="text" placeholder="Введи имя или номер телефона">
-
-<button id="startBtn" type="button">НАЧАТЬ ВЗЛОМ</button>
-
-<div class="progress">
-    <div class="bar" id="bar"></div>
+<div class="panel" id="panel-input">
+ <label>ЦЕЛЬ СИМУЛЯЦИИ:</label>
+ <input id="target" placeholder="Введи номер телефона или имя..." maxlength="40">
+ <button id="start">▶ ЗАПУСТИТЬ СИМУЛЯЦИЮ</button>
+ <div class="muted" style="font-size:10px;margin-top:12px">
+ SYSTEM MODE: LIVE // ВВОДИ РЕАЛЬНЫЕ ДАННЫЕ
+ </div>
 </div>
 
-<div class="status" id="status">ОЖИДАНИЕ КОМАНДЫ...</div>
-
-<div class="terminal" id="terminal">
-    <div class="green">SERGO HACKER SYSTEM v2.0</div>
-    <div>Система готова к запуску.</div>
-    <div>Ожидание ввода пользователя...</div>
+<div class="panel" id="panel-stats">
+ <div class="stats">
+  <div class="stat"><small>ПРОГРЕСС</small><strong id="percent">0%</strong></div>
+  <div class="stat"><small>УЗЛЫ</small><strong id="nodes">0</strong></div>
+  <div class="stat"><small>СТАТУС</small><strong id="state">ОЖИДАНИЕ</strong></div>
+ </div>
+ <div class="progress"><div id="bar"></div></div>
 </div>
 
-<div class="result" id="result">
-    <h2>ТЕБЯ РАЗЫГРАЛИ!</h2>
-    <p>😎 Это была имитация взлома.</p>
-    <p class="small">
-        Все IP-адреса, устройства, файлы и результаты
-        были вымышленными. Никакие данные человека
-        не собирались и не проверялись.
-    </p>
-    <button id="againBtn" type="button">ПОВТОРИТЬ</button>
+<div class="panel" id="panel-terminal">
+ <div style="margin-bottom:10px;color:#00ff66">SYSTEM TERMINAL</div>
+ <div id="terminal">
+  <div class="line muted">SERGO OS [Version 9.0.4] // KERNEL PANIC READY</div>
+  <div class="line green">Система готова к запуску...</div>
+  <div class="line muted">Ожидание команды пользователя...</div>
+ </div>
 </div>
 
+<div id="result"></div>
+
+<div class="footer">
+ ENCRYPTED CONNECTION // LIVE SESSION // SERGO HACKER
+</div>
+</div>
+
+<div id="overlay">
+ <div>
+  <div id="count">5</div>
+  <div id="reveal">
+   ТЫ ПОПАЛСЯ 💀
+   <div class="victim" id="victimName"></div>
+   <div class="emojis">😈💀🔥😱🖕</div>
+   <div class="hard">
+    <b>ПРОСИ ПРОЩЕНИЯ У СЕРГО</b>, пока он не слил твои данные<br>
+    в тёмный интернет. У тебя <b>10 секунд</b>. Начинай. 😈
+   </div>
+   <div id="timerBox">
+    <div id="timerLabel">ОСТАЛОСЬ ВРЕМЕНИ</div>
+    <div id="timerNum">10</div>
+   </div>
+   <div id="lateMsg">
+    ВСЁ. ТЫ НЕ УСПЕЛ.<br>
+    <b>ТВОИ ДАННЫЕ УЖЕ ГУЛЯЮТ ПО ИНТЕРНЕТУ.</b> 💀
+   </div>
+   <button id="again">ЗАПУСТИТЬ ЕЩЁ РАЗ</button>
+  </div>
+ </div>
 </div>
 
 <script>
-(function(){
-
-const startBtn = document.getElementById("startBtn");
-const againBtn = document.getElementById("againBtn");
-const targetInput = document.getElementById("target");
-const terminal = document.getElementById("terminal");
-const bar = document.getElementById("bar");
-const status = document.getElementById("status");
-const result = document.getElementById("result");
+const $ = id => document.getElementById(id);
+const terminal = $("terminal");
+const glitchBars = $("glitch-bars");
+const redOverlay = $("red-overlay");
 
 let running = false;
+let audioContext = null;
+let noiseNode = null;
+let noiseGain = null;
+let timerInterval = null;
 
 function log(message, color="green"){
-    const line = document.createElement("div");
-    line.className = "line " + color;
-    line.textContent = "> " + message;
-    terminal.appendChild(line);
-    terminal.scrollTop = terminal.scrollHeight;
+ const line=document.createElement("div");
+ line.className="line "+color;
+ line.textContent="["+new Date().toLocaleTimeString()+"] "+message;
+ terminal.appendChild(line);
+ terminal.scrollTop=terminal.scrollHeight;
 }
 
 function wait(ms){
-    return new Promise(resolve => setTimeout(resolve, ms));
+ return new Promise(resolve=>setTimeout(resolve,ms));
 }
 
-function reset(){
-    running = false;
-    startBtn.disabled = false;
-    startBtn.style.display = "block";
-    bar.style.width = "0%";
-    status.textContent = "ОЖИДАНИЕ КОМАНДЫ...";
-    terminal.innerHTML =
-        '<div class="green">SERGO HACKER SYSTEM v2.0</div>' +
-        '<div>Система готова к запуску.</div>';
-    result.style.display = "none";
+function sound(freq=700,duration=.12,type="sine",volume=.035){
+ try{
+  if(!audioContext)
+   audioContext=new (window.AudioContext||window.webkitAudioContext)();
+  if(audioContext.state==="suspended")audioContext.resume();
+
+  const oscillator=audioContext.createOscillator();
+  const gain=audioContext.createGain();
+  oscillator.connect(gain);
+  gain.connect(audioContext.destination);
+  oscillator.type=type;
+  oscillator.frequency.value=freq;
+  gain.gain.value=volume;
+  oscillator.start();
+  oscillator.stop(audioContext.currentTime+duration);
+ }catch(e){}
 }
 
-async function startHack(){
+function startNoise(){
+ try{
+  if(!audioContext)
+   audioContext=new (window.AudioContext||window.webkitAudioContext)();
+  if(audioContext.state==="suspended")audioContext.resume();
 
-    if(running) return;
-
-    const target = targetInputlue.trim();
-
-    if(!target){
-        alert("Сначала введи имя или номер!");
-        targetInput.focus();
-        return;
-    }
-
-    running = true;
-    startBtn.disabled = true;
-    result.style.display = "none";
-    terminal.innerHTML = "";
-
-    const stages = [
-        "ИНИЦИАЛИЗАЦИЯ СИСТЕМЫ",
-        "АНАЛИЗ ВВЕДЁННОЙ ЦЕЛИ",
-        "ПОИСК ТЕСТОВОГО УСТРОЙСТВА",
-        "СЕТЕВОЙ АНАЛИЗ",
-        "СКАНИРОВАНИЕ ТЕСТОВЫХ ФАЙЛОВ",
-        "ПРОВЕРКА ДОСТУПА",
-        "ФИНАЛЬНЫЙ ЭТАП"
-    ];
-
-    log("Запуск симуляции...");
-    log("Цель: " + target);
-    log("ВНИМАНИЕ: демонстрационный режим.", "yellow");
-
-    for(let i=0; i<stages.length; i++){
-
-        status.textContent = stages[i] + "...";
-        log(stages[i]);
-
-        for(let p=0; p<=100; p+=10){
-            const progress = Math.round(
-                ((i + p/100) / stages.length) * 100
-            );
-            bar.style.width = progress + "%";
-            await wait(100);
-        }
-
-        if(i===1){
-            log("Создание тестового профиля...");
-            log("ID: DEMO-" + Math.floor(Math.random()*90000+10000));
-        }
-
-        if(i===2){
-            log("Устройство: неизвестно (DEMO)");
-            log("Операционная система: TEST OS");
-        }
-
-        if(i===3){
-            log("Тестовый IP: 192.0.2.15");
-            log("Сетевое соединение: SIMULATED");
-        }
-
-        if(i===4){
-            log("Обнаружены тестовые файлы: 12");
-            log("Доступ к реальным файлам отсутствует.");
-        }
-
-        if(i===5){
-            log("Проверка безопасности завершена.");
-        }
-
-        await wait(350);
-    }
-
-    bar.style.width = "100%";
-    status.textContent = "СИМУЛЯЦИЯ ЗАВЕРШЕНА";
-
-    log("SYSTEM COMPROMISED", "red");
-    log("ШУТКА! ТЕБЯ РАЗЫГРАЛИ!", "yellow");
-
-    result.style.display = "block";
-    startBtn.disabled = false;
-    startBtn.style.display = "none";
-    running = false;
+  if(noiseNode)return;
+  const bufferSize=audioContext.sampleRate*2;
+  const buffer=audioContext.createBuffer(1,bufferSize,audioContext.sampleRate);
+  const data=buffer.getChannelData(0);
+  for(let i=0;i<bufferSize;i++)data[i]=Math.random()*2-1;
+  noiseNode=audioContext.createBufferSource();
+  noiseNode.buffer=buffer;
+  noiseNode.loop=true;
+  noiseGain=audioContext.createGain();
+  noiseGain.gain.value=0.008;
+  noiseNode.connect(noiseGain);
+  noiseGain.connect(audioContext.destination);
+  noiseNode.start();
+ }catch(e){}
 }
 
-startBtn.addEventListener("click", startHack);
-againBtn.addEventListener("click", function(){
-    reset();
-    targetInput.value = "";
-    targetInput.focus();
+function stopNoise(){
+ if(noiseNode){
+  try{noiseNode.stop();}catch(e){}
+  noiseNode=null;
+  noiseGain=null;
+ }
+}
+
+async function stage(name,percent){
+ $("state").textContent=name;
+ $("percent").textContent=percent+"%";
+ $("bar").style.width=percent+"%";
+ await wait(500);
+}
+
+function glitchOn(){ glitchBars.classList.add("active"); }
+function glitchOff(){ glitchBars.classList.remove("active"); }
+
+function startTimer(seconds, onDone){
+ let left = seconds;
+ $("timerNum").textContent = left;
+ $("timerBox").classList.remove("urgent");
+ $("lateMsg").style.display = "none";
+
+ clearInterval(timerInterval);
+ timerInterval = setInterval(()=>{
+  left--;
+  $("timerNum").textContent = left;
+  sound(400 + left*40, .08, "square", .03);
+
+  if(left <= 3){
+   $("timerBox").classList.add("urgent");
+   sound(900, .1, "sawtooth", .04);
+   glitchOn();
+   setTimeout(()=>glitchOff(), 90);
+  }
+
+  if(left <= 0){
+   clearInterval(timerInterval);
+   timerInterval = null;
+   $("timerBox").classList.remove("urgent");
+   onDone();
+  }
+ }, 1000);
+}
+
+async function run(){
+ if(running)return;
+
+ const target=$("target").value.trim();
+ if(!target){
+  alert("Сначала введи номер телефона или имя!");
+  return;
+ }
+
+ running=true;
+ $("start").disabled=true;
+ $("result").style.display="none";
+ $("overlay").style.display="none";
+ $("reveal").style.display="none";
+ $("count").style.display="block";
+ $("lateMsg").style.display="none";
+ $("timerBox").classList.remove("urgent");
+ $("bar").style.width="0%";
+ $("percent").textContent="0%";
+ $("nodes").textContent="0";
+ $("state").textContent="ЗАПУСК";
+ terminal.innerHTML="";
+ glitchOff();
+ redOverlay.classList.remove("active");
+ document.body.classList.remove("blood-shake","danger","blood-flash");
+
+ $("victimName").textContent = target;
+
+ startNoise();
+ sound(600);
+
+ log("ИНИЦИАЛИЗАЦИЯ СИСТЕМЫ...");
+ await wait(700);
+
+ log("ЦЕЛЬ: "+target,"yellow");
+ log("Создание защищённого соединения...");
+ await stage("АНАЛИЗ",10);
+
+ const tasks=[
+  ["Инициализация узлов...",15],
+  ["Проверка соединения...",22],
+  ["Поиск маршрутов...",30],
+  ["Обнаружение устройства...",38],
+  ["Запуск протокола...",45],
+  ["Анализ структуры...",53],
+  ["Проверка разрешений...",61],
+  ["Генерация ключа...",69],
+  ["Проверка защиты...",76],
+  ["Подготовка отчёта...",85]
+ ];
+
+ for(let i=0;i<tasks.length;i++){
+  log(tasks[i][0]);
+  $("nodes").textContent=String((i+1)*137);
+  await stage("ВЫПОЛНЕНИЕ",tasks[i][1]);
+  if(i===4){
+   log("ВНИМАНИЕ: ОБНАРУЖЕНА ВЫСОКАЯ АКТИВНОСТЬ","yellow");
+   sound(900);
+  }
+  if(i===7){
+   document.body.classList.add("danger");
+   log("КРИТИЧЕСКОЕ ПРЕДУПРЕЖДЕНИЕ: ALERT","red");
+   sound(1200,.3);
+   glitchOn();
+   redOverlay.classList.add("active");
+   await wait(400);
+   glitchOff();
+   redOverlay.classList.remove("active");
+  }
+  if(Math.random()<0.35){
+   glitchOn();
+   sound(200+Math.random()*800,.05,"sawtooth",.02);
+   await wait(120);
+   glitchOff();
+  }
+  await wait(450+Math.random()*500);
+ }
+
+ log("Формирование отчёта...");
+ await stage("ЗАВЕРШЕНИЕ",95);
+ await wait(800);
+
+ log("СИМУЛЯЦИЯ УСПЕШНО ЗАВЕРШЕНА","red");
+ $("state").textContent="ЗАВЕРШЕНО";
+ $("percent").textContent="100%";
+ $("bar").style.width="100%";
+ sound(1000,.4);
+
+ document.body.classList.add("blood-shake");
+ glitchOn();
+ redOverlay.classList.add("active");
+ sound(120,.8,"sawtooth",.06);
+ startNoise();
+
+ $("result").style.display="block";
+ $("result").innerHTML=
+  "⚠ ACCESS GRANTED ⚠"+
+  "<div style='font-size:13px;color:#ff9999;margin-top:12px'>"+
+  "Цель: "+escapeHtml(target)+
+  "<br>Данные скопированы. Передача начата.</div>"+
+  "<div style='font-size:11px;color:#ff4444;margin-top:10px;letter-spacing:2px'>"+
+  "BUT WE FOUND YOUR FEAR.</div>";
+
+ await wait(1200);
+ glitchOff();
+ redOverlay.classList.remove("active");
+
+ await wait(600);
+ $("overlay").style.display="flex";
+
+ for(let i=5;i>=1;i--){
+  $("count").textContent=i;
+  sound(500+i*100,.15);
+  glitchOn();
+  redOverlay.classList.add("active");
+  await wait(150);
+  glitchOff();
+  redOverlay.classList.remove("active");
+  await wait(700);
+ }
+
+ $("count").style.display="none";
+ $("reveal").style.display="block";
+
+ document.body.classList.add("blood-shake");
+ glitchOn();
+ redOverlay.classList.add("active");
+ sound(70,1.5,"sawtooth",.07);
+ startNoise();
+
+ const victimEl = $("victimName");
+ victimEl.style.animation = "none";
+ void victimEl.offsetWidth;
+ victimEl.style.animation = "victimShake .12s infinite";
+
+ await wait(900);
+
+ document.body.classList.remove("blood-shake");
+ document.body.classList.add("blood-flash");
+ await wait(700);
+ document.body.classList.remove("blood-flash");
+
+ redOverlay.classList.add("active");
+ glitchOn();
+ await wait(300);
+ redOverlay.classList.remove("active");
+ glitchOff();
+
+ // ЗАПУСК ТАЙМЕРА 10 СЕКУНД
+ startTimer(10, async ()=>{
+  $("lateMsg").style.display = "block";
+  document.body.classList.add("blood-shake");
+  glitchOn();
+  redOverlay.classList.add("active");
+  sound(60,2,"sawtooth",.08);
+  startNoise();
+
+  await wait(1200);
+  document.body.classList.remove("blood-shake");
+  document.body.classList.add("blood-flash");
+  await wait(900);
+  document.body.classList.remove("blood-flash");
+
+  redOverlay.classList.add("active");
+  glitchOn();
+  await wait(400);
+  redOverlay.classList.remove("active");
+  glitchOff();
+
+  stopNoise();
+  running=false;
+ });
+}
+
+function escapeHtml(text){
+ return text.replace(/[&<>"']/g,char=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#039;"
+ })[char]);
+}
+
+$("start").addEventListener("click",run);
+
+$("again").addEventListener("click",()=>{
+ clearInterval(timerInterval);
+ timerInterval = null;
+ $("overlay").style.display="none";
+ $("start").disabled=false;
+ $("state").textContent="ОЖИДАНИЕ";
+ $("percent").textContent="0%";
+ $("bar").style.width="0%";
+ $("nodes").textContent="0";
+ terminal.innerHTML="<div class='line green'>Система готова...</div>";
+ $("result").style.display="none";
+ $("lateMsg").style.display="none";
+ $("timerNum").textContent="10";
+ $("timerBox").classList.remove("urgent");
+ glitchOff();
+ redOverlay.classList.remove("active");
+ document.body.classList.remove("blood-shake","danger","blood-flash");
+ $("victimName").textContent="";
+ $("victimName").style.animation="";
+ stopNoise();
 });
 
-})();
-</script>
+const canvas=$("matrix");
+const ctx=canvas.getContext("2d");
+let drops=[];
 
+function resize(){
+ canvas.width=window.innerWidth;
+ canvas.height=window.innerHeight;
+ drops=Array(Math.ceil(canvas.width/16)).fill(1);
+}
+
+window.addEventListener("resize",resize);
+resize();
+
+function drawMatrix(){
+ ctx.fillStyle="rgba(0,0,0,0.07)";
+ ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.fillStyle="#00ff66";
+ ctx.font="15px monospace";
+
+ for(let i=0;i<drops.length;i++){
+  const char=String.fromCharCode(0x30A0+Math.random()*96);
+  ctx.fillText(char,i*16,drops[i]*16);
+  if(drops[i]*16>canvas.height&&Math.random()>.975)drops[i]=0;
+  drops[i]++;
+ }
+ requestAnimationFrame(drawMatrix);
+}
+drawMatrix();
+
+setInterval(()=>{
+ if(Math.random()<0.08){
+  glitchBars.classList.add("active");
+  setTimeout(()=>glitchBars.classList.remove("active"),80);
+ }
+},2000);
+</script>
 </body>
 </html>
