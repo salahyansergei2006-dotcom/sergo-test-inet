@@ -3,168 +3,276 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SERGO HACKER TERMINAL</title>
+<title>SERGO HACKER</title>
 
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#030505;color:#00ff66;font-family:Consolas,monospace;min-height:100vh}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;background:repeating-linear-gradient(transparent 0px,rgba(0,255,80,.025) 2px,transparent 4px)}
-header{text-align:center;padding:25px 10px;border-bottom:1px solid #124b28;background:#050b07}
-.logo{font-size:26px;font-weight:bold;letter-spacing:5px;text-shadow:0 0 15px #00ff66}
-.sub{font-size:10px;color:#477b58;margin-top:8px;letter-spacing:2px}
-.container{max-width:800px;margin:35px auto;padding:0 15px}
-.panel{background:#001407;border:1px solid #12632e;padding:22px;margin-bottom:18px;box-shadow:0 0 25px #00ff6610}
-h2{font-size:16px;margin-bottom:18px}
-input{width:100%;padding:16px;background:#020704;border:1px solid #18783a;color:#00ff66;font:16px Consolas;margin-bottom:15px;outline:none}
-button{width:100%;padding:17px;background:#00d94f;color:#001b09;border:0;font-weight:bold;font: bold 15px Consolas;cursor:pointer}
-button:disabled{opacity:.5}
-.status{display:flex;justify-content:space-between;font-size:12px;margin-bottom:12px}
-.progress-bg{height:9px;background:#102217}
-.progress{height:100%;width:0;background:#00ff66;box-shadow:0 0 12px #00ff66;transition:width .3s}
-.terminal{height:330px;overflow-y:auto;background:#010402;padding:15px;border:1px solid #124b28;font-size:12px;line-height:1.8;overflow-wrap:anywhere}
-.line{animation:appear .2s}
-.good{color:#00ff66}
-.warning{color:#ffbf00}
-.danger{color:#ff3333}
-@keyframes appear{from{opacity:0}to{opacity:1}}
-.hidden{display:none!important}
-.result{display:none;text-align:center;padding:30px 15px;border:1px solid #ff3030;background:#210000}
-.result h1{color:#ff3333;font-size:27px;margin-bottom:18px;text-shadow:0 0 15px red}
-.result p{color:#ffaaaa;line-height:1.7}
-.small{color:#52775d;font-size:10px;margin-top:18px}
-max-width:450px{.logo{font-size:20px}.container{margin-top:20px}.panel{padding:15px}}
+*{box-sizing:border-box}
+body{
+    margin:0;
+    background:#020806;
+    color:#00ff75;
+    font-family:Consolas,monospace;
+    min-height:100vh;
+    padding:25px 15px;
+}
+.container{
+    max-width:750px;
+    margin:30px auto;
+    border:1px solid #00ff7555;
+    padding:25px;
+    background:#04100b;
+    box-shadow:0 0 30px #00ff7518;
+}
+h1{
+    text-align:center;
+    font-size:38px;
+    text-shadow:0 0 15px #00ff75;
+    margin-bottom:5px;
+}
+.subtitle{
+    text-align:center;
+    color:#65a982;
+    font-size:12px;
+    margin-bottom:30px;
+}
+input{
+    width:100%;
+    padding:15px;
+    background:#000;
+    border:1px solid #00ff75;
+    color:#00ff75;
+    font-size:16px;
+    outline:none;
+}
+button{
+    width:100%;
+    margin-top:15px;
+    padding:16px;
+    background:#00ff75;
+    color:#001b0b;
+    border:0;
+    font-weight:bold;
+    font-size:16px;
+    cursor:pointer;
+}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.5;cursor:wait}
+.progress{
+    width:100%;
+    height:9px;
+    background:#10251a;
+    margin-top:25px;
+    overflow:hidden;
+}
+.bar{
+    height:100%;
+    width:0%;
+    background:#00ff75;
+    transition:width .3s;
+}
+.status{
+    margin-top:15px;
+    color:#b5ffc9;
+    font-size:13px;
+}
+.terminal{
+    margin-top:20px;
+    min-height:250px;
+    max-height:350px;
+    overflow:auto;
+    padding:15px;
+    background:#000;
+    border:1px solid #174b2d;
+    font-size:13px;
+    line-height:1.7;
+    overflow-wrap:anywhere;
+}
+.line{margin-bottom:5px}
+.green{color:#00ff75}
+.yellow{color:#ffe66d}
+.red{color:#ff5555}
+.result{
+    display:none;
+    text-align:center;
+    margin-top:25px;
+    padding:20px;
+    border:1px solid #00ff75;
+}
+.result h2{
+    font-size:28px;
+    text-shadow:0 0 15px #00ff75;
+}
+.small{
+    color:#83aa91;
+    font-size:12px;
+    line-height:1.6;
+}
 </style>
 </head>
 
 <body>
-
-<header>
-<div class="logo">SERGO HACKER</div>
-<div class="sub">ADVANCED TERMINAL // SIMULATION MODE</div>
-</header>
-
 <div class="container">
 
-<div class="panel" id="startPanel">
-<h2>◈ TARGET IDENTIFICATION</h2>
-<input id="target" maxlength="60" placeholder="Введите имя или номер телефона...">
-<button id="startBtn" onclick="startHack()">⚡ НАЧАТЬ ВЗЛОМ</button>
-<div class="small">DEMO SYSTEM // ДЕМОНСТРАЦИЯ, НЕ НАСТОЯЩИЙ ВЗЛОМ</div>
+<h1>SERGO HACKER</h1>
+<div class="subtitle">ADVANCED TERMINAL // SIMULATION MODE</div>
+
+<input id="target" type="text" placeholder="Введи имя или номер телефона">
+
+<button id="startBtn" type="button">НАЧАТЬ ВЗЛОМ</button>
+
+<div class="progress">
+    <div class="bar" id="bar"></div>
 </div>
 
-<div class="panel hidden" id="processPanel">
-<div class="status">
-<span id="task">INITIALIZING...</span>
-<span id="percent">0%</span>
-</div>
-<div class="progress-bg">
-<div class="progress" id="progress"></div>
-</div>
-</div>
+<div class="status" id="status">ОЖИДАНИЕ КОМАНДЫ...</div>
 
-<div class="panel hidden" id="terminalPanel">
-<h2>◈ SYSTEM TERMINAL</h2>
-<div class="terminal" id="terminal"></div>
+<div class="terminal" id="terminal">
+    <div class="green">SERGO HACKER SYSTEM v2.0</div>
+    <div>Система готова к запуску.</div>
+    <div>Ожидание ввода пользователя...</div>
 </div>
 
 <div class="result" id="result">
-<h1>⚠ SYSTEM COMPROMISED</h1>
-<p id="finalText"></p>
-
-<h2 style="color:#ff3333">😂 ТЕБЯ РАЗЫГРАЛИ!</h2>
-<p>Никакого взлома не было.<
-се показанные сведения вымышлены.</p>
-<
-<button onclick="location.reload()">ПОВТОРИТЬ РОЗЫГРЫШ</button>
+    <h2>ТЕБЯ РАЗЫГРАЛИ!</h2>
+    <p>😎 Это была имитация взлома.</p>
+    <p class="small">
+        Все IP-адреса, устройства, файлы и результаты
+        были вымышленными. Никакие данные человека
+        не собирались и не проверялись.
+    </p>
+    <button id="againBtn" type="button">ПОВТОРИТЬ</button>
 </div>
 
 </div>
 
 <script>
-const $ = id => document.getElementById(id);
-const sleep = ms => new Promise(resolve => setTimeout(resolve,ms));
+(function(){
 
-function randomHex(length=12){
-const chars="0123456789ABCDEF";
-return Array.from({length},()=>chars[Math.floor(Math.random()*chars.length)]).join("");
+const startBtn = document.getElementById("startBtn");
+const againBtn = document.getElementById("againBtn");
+const targetInput = document.getElementById("target");
+const terminal = document.getElementById("terminal");
+const bar = document.getElementById("bar");
+const status = document.getElementById("status");
+const result = document.getElementById("result");
+
+let running = false;
+
+function log(message, color="green"){
+    const line = document.createElement("div");
+    line.className = "line " + color;
+    line.textContent = "> " + message;
+    terminal.appendChild(line);
+    terminal.scrollTop = terminal.scrollHeight;
 }
 
-function randomIP(){
-return `192.0.2.${Math.floor(Math.random()*200+1)}`;
+function wait(ms){
+    return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-function log(message,type="good"){
-const line=document.createElement("div");
-line.className="line "+type;
-line.textContent="> "+message;
-$("terminal").appendChild(line);
-$("terminal").scrollTop=$("terminal").scrollHeight;
+function reset(){
+    running = false;
+    startBtn.disabled = false;
+    startBtn.style.display = "block";
+    bar.style.width = "0%";
+    status.textContent = "ОЖИДАНИЕ КОМАНДЫ...";
+    terminal.innerHTML =
+        '<div class="green">SERGO HACKER SYSTEM v2.0</div>' +
+        '<div>Система готова к запуску.</div>';
+    result.style.display = "none";
 }
 
 async function startHack(){
-const target=$("target").value.trim();
-if(target.length<2){alert("Введите имя или номер!");return;}
 
-$("startBtn").disabled=true;
-$("target").disabled=true;
-$("processPanel").classList.remove("hidden");
-$(nalPanel").classList.remove("hidden");
-$("terminal").innerHTML="";
+    if(running) return;
 
-const tasks=[
-"ИНИЦИАЛИЗАЦИЯ СИСТЕМЫ",
-"АНАЛИЗ ЦЕЛИ",
-"ПОИСК УСТРОЙСТВА",
-"СЕТЕВОЙ АНАЛИЗ",
-"СКАНИРОВАНИЕ ФАЙЛОВ",
-"ПРОВЕРКА ДОСТУПА",
-"ФИНАЛЬНЫЙ ЭТАП"
-];
+    const target = targetInputlue.trim();
 
-log("SERGO SECURITY TERMINAL v4.0");
-log("DEMO ENVIRONMENT STARTED","warning");
-log("TARGET: "+target,"danger");
+    if(!target){
+        alert("Сначала введи имя или номер!");
+        targetInput.focus();
+        return;
+    }
 
-for(let i=0;i<tasks.length;i++){
-$("task").textContent=tasks[i];
-log(tasks[i]+"...","warning");
-await sleep(1100);
+    running = true;
+    startBtn.disabled = true;
+    result.style.display = "none";
+    terminal.innerHTML = "";
 
-if(i===2){
-log("DEVICE ID: DEMO-"+randomHex(6));
-log("OS: "+["Windows 11","Android 15","iOS 26"][Math.floor(Math.random()*3)]);
+    const stages = [
+        "ИНИЦИАЛИЗАЦИЯ СИСТЕМЫ",
+        "АНАЛИЗ ВВЕДЁННОЙ ЦЕЛИ",
+        "ПОИСК ТЕСТОВОГО УСТРОЙСТВА",
+        "СЕТЕВОЙ АНАЛИЗ",
+        "СКАНИРОВАНИЕ ТЕСТОВЫХ ФАЙЛОВ",
+        "ПРОВЕРКА ДОСТУПА",
+        "ФИНАЛЬНЫЙ ЭТАП"
+    ];
+
+    log("Запуск симуляции...");
+    log("Цель: " + target);
+    log("ВНИМАНИЕ: демонстрационный режим.", "yellow");
+
+    for(let i=0; i<stages.length; i++){
+
+        status.textContent = stages[i] + "...";
+        log(stages[i]);
+
+        for(let p=0; p<=100; p+=10){
+            const progress = Math.round(
+                ((i + p/100) / stages.length) * 100
+            );
+            bar.style.width = progress + "%";
+            await wait(100);
+        }
+
+        if(i===1){
+            log("Создание тестового профиля...");
+            log("ID: DEMO-" + Math.floor(Math.random()*90000+10000));
+        }
+
+        if(i===2){
+            log("Устройство: неизвестно (DEMO)");
+            log("Операционная система: TEST OS");
+        }
+
+        if(i===3){
+            log("Тестовый IP: 192.0.2.15");
+            log("Сетевое соединение: SIMULATED");
+        }
+
+        if(i===4){
+            log("Обнаружены тестовые файлы: 12");
+            log("Доступ к реальным файлам отсутствует.");
+        }
+
+        if(i===5){
+            log("Проверка безопасности завершена.");
+        }
+
+        await wait(350);
+    }
+
+    bar.style.width = "100%";
+    status.textContent = "СИМУЛЯЦИЯ ЗАВЕРШЕНА";
+
+    log("SYSTEM COMPROMISED", "red");
+    log("ШУТКА! ТЕБЯ РАЗЫГРАЛИ!", "yellow");
+
+    result.style.display = "block";
+    startBtn.disabled = false;
+    startBtn.style.display = "none";
+    running = false;
 }
-if(i===3){
-log("SAMPLE IP: "+randomIP());
-log("LOCATION: DEMO REGION");
-log("NETWORK: SIMULATED");
-}
-if(i===4){
-log("FILES FOUND: "+Math.floor(Math.random()*900+100));
-log("ACCESS TOKEN: "+randomHex(24));
-log("DATABASE: TEST_DATABASE_"+randomHex(4));
-}
-if(i===5){
-log("SECURITY ALERT: SIMULATED EVENT","danger");
-log("ENCRYPTION: DEMO MODE");
-}
 
-let percent=Math.round((i+1)/tasks.length*100);
-$("percent").textContent=percent+"%";
-$("progress").style.width=percent+"%";
-}
+startBtn.addEventListener("click", startHack);
+againBtn.addEventListener("click", function(){
+    reset();
+    targetInput.value = "";
+    targetInput.focus();
+});
 
-log("SIMULATION FINISHED","danger");
-await sleep(1200);
-
-$("processPanel").classList.add("hidden");
-$("terminalPanel").classList.add("hidden");
-$("startPanel").classList.add("hidden");
-
-$("finalText").textContent="Цель «"+target+"» обработана демонстрационной системой. IP, файлы и системные сведения были случайно сгенерированы.";
-
-$("result").style.display="block";
-}
+})();
 </script>
 
 </body>
